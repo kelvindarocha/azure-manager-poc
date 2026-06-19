@@ -1,0 +1,77 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: azuremanager
+      POSTGRES_USER: azuremanager
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U azuremanager']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - azure-net
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: 3001
+      DATABASE_URL: postgresql://azuremanager:${POSTGRES_PASSWORD}@postgres:5432/azuremanager
+      JWT_SECRET: ${JWT_SECRET}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      ADMIN_CIDR: ${ADMIN_CIDR:-}
+      CORS_ORIGIN: 'https://${APP_DOMAIN}'
+      K8S_ENABLED: 'true'
+      KUBECONFIG: /root/.kube/config
+      K8S_INGRESS_CLASS: traefik
+      K8S_CERT_ISSUER: letsencrypt-prod
+      K8S_STORAGE_CLASS: azurefile-csi
+      PG_HOST: ${PG_HOST:-}
+      PG_PORT: '5432'
+      PG_USER: ${PG_USER:-}
+      PG_PASSWORD: ${PG_PASSWORD_EXTERNAL:-}
+      POSTGRES_ADMIN_URL: ${POSTGRES_ADMIN_URL:-}
+      # Azure Service Principal — crie em: Portal Azure → Microsoft Entra ID → App registrations
+      AZURE_TENANT_ID: ''
+      AZURE_CLIENT_ID: ''
+      AZURE_CLIENT_SECRET: ''
+    volumes:
+      - /home/servidor/.kube:/root/.kube:ro
+      - /home/servidor/.azure:/root/.azure:rw
+    networks:
+      - azure-net
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    networks:
+      - proxy
+      - azure-net
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.azure-manager.rule=Host(`${APP_DOMAIN}`)
+      - traefik.http.routers.azure-manager.entrypoints=websecure
+      - traefik.http.routers.azure-manager.tls.certresolver=letsencrypt
+      - traefik.http.services.azure-manager.loadbalancer.server.port=80
+      - traefik.docker.network=proxy
+
+volumes:
+  pgdata:
+
+networks:
+  proxy:
+    external: true
+  azure-net:
+    driver: bridge

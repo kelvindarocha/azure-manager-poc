@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply text-white font-sans antialiased;
+    background-color: #080E1C;
+  }
+  ::-webkit-scrollbar         { @apply w-1; }
+  ::-webkit-scrollbar-track   { background: #060B16; }
+  ::-webkit-scrollbar-thumb   { background: #1A2D47; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: #243D5C; }
+}
+
+@layer components {
+  .panel {
+    background: #0D1627;
+    border: 1px solid #1A2D47;
+    border-radius: 10px;
+  }
+
+  .panel-accent {
+    background: #0D1627;
+    border: 1px solid #1A2D47;
+    border-left: 3px solid;
+    border-radius: 10px;
+  }
+
+  .card {
+    background: #0D1627;
+    border: 1px solid #1A2D47;
+    border-radius: 10px;
+  }
+
+  .btn-primary {
+    @apply bg-[#0078D4] hover:bg-[#106EBE] active:bg-[#005A9E] text-white font-semibold
+           rounded-lg transition-all duration-150 flex items-center gap-2 text-sm px-4 py-2;
+  }
+
+  .btn-ghost {
+    @apply text-slate-500 hover:text-slate-200 rounded-lg transition-all duration-100;
+    padding: 6px;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.06); }
+
+  .btn-danger {
+    @apply text-red-500 hover:text-red-300 rounded-lg transition-all duration-100;
+    padding: 6px;
+  }
+  .btn-danger:hover { background: rgba(239,68,68,0.1); }
+
+  .input {
+    @apply text-sm text-white rounded-lg transition-all w-full;
+    background: #0A1120;
+    border: 1px solid #1A2D47;
+    padding: 9px 12px;
+    outline: none;
+  }
+  .input::placeholder { color: #4a6080; }
+  .input:focus { border-color: #0078D4; box-shadow: 0 0 0 2px rgba(0,120,212,0.15); }
+
+  .label {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    color: #6a8aaa;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 6px;
+  }
+}

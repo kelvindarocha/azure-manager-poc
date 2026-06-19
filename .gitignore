@@ -1,0 +1,32 @@
+# Environment — NUNCA commitar
+.env
+.env.local
+.env.production
+*.env
+
+# Claude Code — configs locais com permissões e URLs internas
+.claude/
+
+# Node
+node_modules/
+dist/
+build/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+
+# Docker volumes locais
+pgdata/
+
+# Assets não utilizados
+buildkit.png
+nginx/
